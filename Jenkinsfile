@@ -4,6 +4,7 @@ pipeline {
     environment {
         AWS_REGION = 'ap-south-1'
         IMAGE_REPO_NAME = 'flask-docker-ecr'
+        ECR_REGISTRY = '879381269635.dkr.ecr.ap-south-1.amazonaws.com'
     }
 
     stages {
@@ -21,19 +22,19 @@ pipeline {
 
         stage('Tag Docker Image') {
             steps {
-                sh 'docker tag $IMAGE_REPO_NAME:latest <your-account-id>.dkr.ecr.$AWS_REGION.amazonaws.com/$IMAGE_REPO_NAME:latest'
+                sh 'docker tag $IMAGE_REPO_NAME:latest $ECR_REGISTRY/$IMAGE_REPO_NAME:latest'
             }
         }
 
         stage('Login to ECR') {
             steps {
-                sh 'aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin <your-account-id>.dkr.ecr.$AWS_REGION.amazonaws.com'
+                sh 'aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $ECR_REGISTRY'
             }
         }
 
         stage('Push to ECR') {
             steps {
-                sh 'docker push <your-account-id>.dkr.ecr.$AWS_REGION.amazonaws.com/$IMAGE_REPO_NAME:latest'
+                sh 'docker push $ECR_REGISTRY/$IMAGE_REPO_NAME:latest'
             }
         }
     }
@@ -45,3 +46,4 @@ pipeline {
         }
     }
 }
+
